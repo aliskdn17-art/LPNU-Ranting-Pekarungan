@@ -8,3 +8,4 @@ export const produk = [
   { ikon: "👜", nama: "Tas kulit Tanggulangin", toko: "Kulit Jaya", harga: 275000 },
   { ikon: "👘", nama: "Batik tulis motif udang", toko: "Batik Jetis Ayu", harga: 320000 },
 ];
+export const nomorWA = "628xxxxxxxxxx";
