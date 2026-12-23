@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { produk, nomorWA } from "@/lib/isi";
+import { simpanPesanan } from "./pesanan";
 
 const rp = (n: number) => "Rp" + n.toLocaleString("id-ID");
 
@@ -10,6 +11,8 @@ export default function Belanja() {
   const [nama, setNama] = useState("");
   const [alamat, setAlamat] = useState("");
   const [pesan, setPesan] = useState("");
+  const [wa, setWa] = useState("");
+  const [kirimLagi, setKirim] = useState(false);
 
   const baris = Object.entries(isi).map(([i, n]) => ({ ...produk[+i], i: +i, n }));
   const hpp = baris.reduce((a, b) => a + b.harga * b.n, 0);
@@ -28,8 +31,13 @@ export default function Belanja() {
     });
   }
 
-  function kirim() {
+  async function kirim() {
     if (!nama.trim() || !alamat.trim()) return setPesan("Isi nama dan alamat dulu.");
+    if (wa.replace(/\D/g, "").length < 9) return setPesan("Isi nomor WhatsApp Anda.");
+    setKirim(true);
+    const hasil = await simpanPesanan({ isi, km, nama, wa, alamat });
+    setKirim(false);
+    if (hasil.gagal) return setPesan(hasil.gagal);
     const teks = [
       "Pesanan LPNU Ranting Pekarungan",
       ...baris.map((b) => `${b.n} x ${b.nama} (${b.toko})`),
@@ -64,8 +72,9 @@ export default function Belanja() {
       </label>
       <p>Harga barang {rp(hpp)}<br />Ongkir {rp(ongkir)}<br />Komisi penjualan {rp(komisi)}<br /><b>Total {rp(total)}</b></p>
       <input placeholder="Nama Anda" aria-label="Nama" value={nama} onChange={(e) => setNama(e.target.value)} />
+      <input placeholder="Nomor WhatsApp Anda" aria-label="Nomor WhatsApp" inputMode="numeric" value={wa} onChange={(e) => setWa(e.target.value)} />
       <input placeholder="Alamat antar" aria-label="Alamat" value={alamat} onChange={(e) => setAlamat(e.target.value)} />
-      <button onClick={kirim}>Pesan lewat WhatsApp</button>
+      <button onClick={kirim} disabled={kirimLagi}>{kirimLagi ? "Menyimpan..." : "Pesan lewat WhatsApp"}</button>
       <p role="status">{pesan}</p>
     </>)}
   </>);
